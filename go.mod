@@ -3,7 +3,7 @@ module github.com/wassie-dev/simpleOTA-cli
 go 1.27.4
 
 require (
-	filippo.io/age v1.3.2
+	filippo.io/age v1.4.0
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.1.0
 	github.com/zalando/go-keyring v0.2.8
