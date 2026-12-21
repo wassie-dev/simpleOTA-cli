@@ -41,7 +41,7 @@ not `bootloader.bin`, `partitions.bin` or a merged image.
 
 The partition table ships only with a USB upload. Moving a board from a
 one-slot table to a two-slot one needs `pio run -e <env> -t erase` before the
-upload.
+upload. It wipes NVS too, so it is the user's call.
 
 If `simpleota project show --json` gives a `default_framework` other than
 `arduino`, add `--framework arduino` to `simpleota release`.

@@ -7,9 +7,9 @@ description: Add over-the-air (OTA) firmware updates to an ESP32 project with Si
 
 SimpleOTA delivers firmware to ESP32 devices in the field. Each device runs a
 small client (version 1.2.0) that checks in with the server, downloads an
-offered build over HTTPS, hashes the firmware while it writes it
-(hash-while-write), and boots it as a trial that rolls back unless it is
-confirmed. The `simpleota` CLI uploads builds and controls rollouts.
+offered build over HTTPS, hashes the firmware while it writes it, and boots
+it as a trial that rolls back unless it is confirmed. The `simpleota` CLI
+uploads builds and controls rollouts.
 
 Work in this order: check the CLI, choose the project, set up the firmware,
 then release. Skip the setup when the firmware already uses the client.
@@ -19,6 +19,9 @@ then release. Skip the setup when the firmware already uses the client.
 - Never ask the user to paste a token or private key into chat, and never
   print, commit or upload one. Put a firmware token in a git-ignored file
   that the user fills in.
+- Never run `simpleota login`, `simpleota key generate`,
+  `simpleota key export` or `simpleota key revoke` yourself. The user runs
+  them in their own terminal.
 - Never create projects, devices or tokens. The user creates them in the
   dashboard. The CLI cannot create projects.
 - No guest or throwaway projects, fake devices, sample binaries or
@@ -81,7 +84,7 @@ user to create a project in the dashboard and run the list again.
 
    For anything else, such as PlatformIO with `framework = espidf`, ask the
    user before going on.
-2. Ask the user for the firmware token, to be put in a git-ignored file
+2. Ask the user to put the firmware token in the git-ignored file
    themselves: a project token with only the device scope (`soto_proj_`), or
    a per-device token (`soto_dev_`), from the dashboard. Never put a
    personal token or an api-scope token in firmware.
@@ -136,7 +139,8 @@ rollback). Enough rollbacks pause the deployment.
    and supersedes the failed one.
 4. To go back to earlier code, release that code again as a new build. If the
    rebuilt binary is byte-identical to an earlier upload, add
-   `--allow-duplicate`.
+   `--allow-duplicate`. Bumping the version label already changes the
+   binary, so this is rarely needed.
 
 Never resume a deployment whose devices rolled back, and never try to offer
 an older build: devices refuse any build at or below the one they run.

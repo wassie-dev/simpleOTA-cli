@@ -7,10 +7,10 @@ esp32s2, esp32s3, esp32c3, esp32c6 and esp32h2.
 ## Add the component
 
 ```sh
-idf.py add-dependency "wassie-dev/simpleota"
+idf.py add-dependency "wassie-dev/simpleota^1.2.0"
 ```
 
-This adds the latest version, 1.2.0, to `main/idf_component.yml`; no CMake
+This adds 1.2.0 or a later 1.x version to `main/idf_component.yml`; no CMake
 change is needed. Never use the old `xanderwasserman/simpleota` name, which
 stops at 0.2.1.
 
@@ -43,12 +43,13 @@ CONFIG_ESP_TASK_WDT_TIMEOUT_S=30
 - If the project keeps custom data partitions, keep them after `ota_1`, as
   long as both OTA slots stay.
 - ESP-IDF reads `sdkconfig.defaults` only when it creates `sdkconfig`. If the
-  project already has an `sdkconfig`, set the same options with
-  `idf.py menuconfig` instead.
+  project already has an `sdkconfig`, ask the user to set the same options
+  with `idf.py menuconfig`, which is interactive.
 - The 30 s task watchdog window avoids a harmless warning during the first
   TLS handshake. Never turn the watchdog or bootloader rollback off.
 - The partition table and bootloader ship only with a serial flash. A board
   that ran another layout needs `idf.py -p <port> erase-flash` once first.
+  It wipes NVS too, so it is the user's call.
 
 ## Secrets
 

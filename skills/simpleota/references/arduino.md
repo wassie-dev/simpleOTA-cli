@@ -21,7 +21,7 @@ Use a scheme whose CSV has both `ota_0` and `ota_1`. On a 4 MB board:
 | --- | --- |
 | Default 4MB with spiffs (1.2MB APP/1.5MB SPIFFS) | `PartitionScheme=default` |
 | Default 4MB with ffat (1.2MB APP/1.5MB FATFS) | `PartitionScheme=defaultffat` |
-| Minimal SPIFFS (1.9MB APP with OTA) | `PartitionScheme=min_spiffs` |
+| Minimal SPIFFS (1.9MB APP with OTA/190KB SPIFFS) | `PartitionScheme=min_spiffs` |
 
 "Huge APP", "Minimal (1.3MB APP/700KB SPIFFS)" and the "No OTA" schemes have
 one app slot, and every update fails with `update_begin_failed`. If the
@@ -30,7 +30,7 @@ one-slot scheme.
 
 The scheme ships only with a USB upload. Moving a board off a one-slot
 scheme needs one USB upload with Tools > Erase All Flash Before Sketch Upload
-enabled.
+enabled. It wipes NVS too, so it is the user's call.
 
 Arduino-ESP32 already has bootloader rollback, and the library keeps a new
 build on trial. Never add a build flag that starts with `SIMPLEOTA_DISABLE_`.

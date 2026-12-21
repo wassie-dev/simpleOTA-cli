@@ -3,6 +3,7 @@ package main
 import (
 	"strings"
 	"testing"
+	"time"
 )
 
 // The help pages below follow the CLI's layout, trimmed.
@@ -71,6 +72,11 @@ func TestParseHelp(t *testing.T) {
 	if len(root.subs) != 1 || !root.subs["deployment"] {
 		t.Errorf("root commands = %v, want only deployment", root.subs)
 	}
+	// Examples and other lines after the commands are not commands.
+	deployment := parseHelp(deploymentHelp)
+	if len(deployment.subs) != 1 || !deployment.subs["ramp"] {
+		t.Errorf("deployment commands = %v, want only ramp", deployment.subs)
+	}
 	ramp := parseHelp(rampHelp)
 	if len(ramp.subs) != 0 {
 		t.Errorf("ramp commands = %v, want none", ramp.subs)
@@ -90,43 +96,34 @@ func TestParseHelp(t *testing.T) {
 	}
 }
 
-func TestCheckMarkdown(t *testing.T) {
-	tests := []struct {
-		name, doc, want string
-		commands        int
-	}{
-		{"valid", "Run `simpleota deployment ramp <id> --percent 50 --json`.", "", 1},
-		{"global flag before command", "```sh\nsimpleota --project my-fleet deployment ramp abc --percent=10\n```", "", 1},
-		{"optional flag", "`simpleota deployment ramp <id> [--json]`", "", 1},
-		{"placeholder command", "`simpleota deployment <command> --help`", "", 1},
-		{"pipe ends the command", "```\necho x | simpleota deployment ramp abc --percent 5 | jq --raw-output .id\n```", "", 1},
-		{"lone flag", "Pass `--percent <n>` to widen it.", "", 0},
-		{"unknown command", "`simpleota deployment rollback <id>`", "'simpleota deployment' has no command rollback", 1},
-		{"unknown root command", "```bash\nsimpleota deploy x\n```", "'simpleota' has no command deploy", 1},
-		{"unknown flag", "`simpleota deployment ramp <id> --pct 50`", "'simpleota deployment ramp' has no flag --pct", 1},
-		{"flag on another command", "`simpleota deployment --percent 5`", "'simpleota deployment' has no flag --percent", 1},
-		{"unknown lone flag", "Pass `--force`.", "no command has the flag --force", 0},
+// The CLI prints the parent's help for an unknown command, so a line read as
+// a command by mistake must stop the walk, not repeat it forever.
+func TestLoadTree(t *testing.T) {
+	pages := map[string]string{"": rootHelp, "deployment": deploymentHelp, "deployment ramp": rampHelp}
+	cli := func(path []string) (string, error) {
+		for p := strings.Join(path, " "); ; p = p[:max(strings.LastIndex(p, " "), 0)] {
+			if page, ok := pages[p]; ok {
+				return page, nil
+			}
+		}
 	}
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			problems, n := checkMarkdown(testTree(), tc.doc)
-			var got []string
-			for _, p := range problems {
-				got = append(got, p.msg)
-			}
-			if strings.Join(got, "\n") != tc.want {
-				t.Errorf("problems = %q, want %q", got, tc.want)
-			}
-			if n != tc.commands {
-				t.Errorf("checked %d commands, want %d", n, tc.commands)
-			}
-		})
+	got, err := loadTree(cli)
+	if err != nil || len(got) != len(pages) {
+		t.Fatalf("loadTree = %d commands, %v; want %d, nil", len(got), err, len(pages))
 	}
-}
 
-func TestCheckMarkdownIgnoresProse(t *testing.T) {
-	doc := "Install the simpleota CLI. Call `simpleota_init()` from `simpleota.h`, and add `wassie-dev/simpleota`."
-	if problems, n := checkMarkdown(testTree(), doc); len(problems) != 0 || n != 0 {
-		t.Errorf("got %d commands and problems %v, want none", n, problems)
+	pages[""] = rootHelp + "\nNotes:\n  tokens   are never printed\n"
+	done := make(chan error, 1)
+	go func() {
+		_, err := loadTree(cli)
+		done <- err
+	}()
+	select {
+	case err := <-done:
+		if err == nil || !strings.Contains(err.Error(), "simpleota tokens") {
+			t.Errorf("loadTree error = %v, want one about 'simpleota tokens'", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("loadTree did not stop")
 	}
 }

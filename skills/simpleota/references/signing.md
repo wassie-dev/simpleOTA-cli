@@ -85,7 +85,7 @@ Strict signing also binds each build to the project and its build number, so
 an old signed build cannot be passed off as a newer one. Signed releases from
 this CLI are strict-ready (`strict_ready` in the release JSON). Once a fleet
 runs signed firmware and every build is strict-ready, release a signed build
-whose code sets:
+whose code keeps the signing keys and sets:
 
 ```c
 cfg.security_mode = SIMPLEOTA_SECURITY_STRICT;

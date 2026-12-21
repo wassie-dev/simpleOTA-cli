@@ -2,6 +2,11 @@
 // a simpleota command, subcommand or flag that the built CLI's help does not
 // list.
 //
+// It reads inline code, <code> tags and fenced code blocks, joining lines
+// that end in a backslash. It does not read indented code blocks, commands
+// written in prose, a CLI run by a path other than ./, backtick command
+// substitution, or flags after a redirection.
+//
 // Usage:
 //
 //	go run ./scripts/skillcheck <simpleota binary> <directory>
@@ -26,7 +31,7 @@ func main() {
 }
 
 func run(bin, dir string) error {
-	t, err := loadTree(bin)
+	t, err := loadTree(cliHelp(bin))
 	if err != nil {
 		return err
 	}
