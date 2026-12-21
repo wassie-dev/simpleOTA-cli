@@ -70,7 +70,7 @@ A build is done on a device when `confirmed` counts it and
 ## Canary, then widen
 
 1. Release at a small percentage, such as `--percent 10`.
-2. Wait until the canary devices confirmed the build, and `failed` and
+2. Wait until the canary devices confirm the build, and `failed` and
    `rolled_back` are 0.
 3. Widen it; the percentage can only go up:
 

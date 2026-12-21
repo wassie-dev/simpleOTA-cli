@@ -45,6 +45,9 @@ simpleota status --json
 - Command not found: install it.
   - macOS and Linux:
     `curl -fsSL https://github.com/wassie-dev/simpleOTA-cli/releases/latest/download/install.sh | sh`
+    When it installs to `$HOME/.local/bin`, only new shells get that folder
+    on PATH. Run `export PATH="$HOME/.local/bin:$PATH"` in the same shell
+    before `simpleota status --json`.
   - Windows (PowerShell):
     `irm https://github.com/wassie-dev/simpleOTA-cli/releases/latest/download/install.ps1 | iex`
 - Exit code 3, or `auth.state` is `not_logged_in` or `rejected`: ask the user
@@ -52,6 +55,11 @@ simpleota status --json
   in the environment the agent runs in. A personal token starts with
   `soto_pat_`; a project token for CI starts with `soto_proj_` and needs the
   api scope.
+- On headless Linux with `SIMPLEOTA_TOKEN` unset, a command that reads the
+  saved login can hang waiting for a locked keyring when
+  `DBUS_SESSION_BUS_ADDRESS` points at one, instead of exiting 3. Setting
+  `SIMPLEOTA_TOKEN`, or `DBUS_SESSION_BUS_ADDRESS=/dev/null` for the command,
+  keeps it non-interactive.
 - Exit code 1: the API cannot be reached. Exit code 2: the chosen project
   does not exist.
 - `update_available` is true: suggest `simpleota update` to the user.

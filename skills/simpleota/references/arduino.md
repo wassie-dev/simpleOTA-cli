@@ -10,6 +10,7 @@ For PlatformIO, see [platformio.md](platformio.md); the code below is the same.
 - arduino-cli:
 
   ```sh
+  arduino-cli lib update-index
   arduino-cli lib install "SimpleOTAClient@1.2.0"
   ```
 
@@ -81,7 +82,11 @@ void setup() {
   }
   // ... the rest of the existing setup()
 }
+
+void loop() {}
 ```
+
+In an existing sketch, add the `setup()` lines and keep its own `loop()`.
 
 - Call `simpleota_init()` early in `setup()`: the confirm timeout of a new
   build starts there.
@@ -92,6 +97,10 @@ void setup() {
   build rolls back after `confirm_timeout_s` (300 s by default).
 - Confirm before deep sleep or `ESP.restart()`; either ends a trial and rolls
   it back.
+- Once `simpleota_start()` runs, the first check-in happens as soon as
+  `is_connected` returns true. Later checks come every `cfg.check_interval_s`
+  seconds (3600 by default); set it lower, for example 60, while bringing up
+  or testing a device.
 - `simpleota_check_now()` asks the task to check at once, and
   `simpleota_current_build()` returns the running build number.
 - Leave `cfg.image_build` at 0, and never write the library's NVS keys.
@@ -123,6 +132,10 @@ void loop() {
   arduino-cli compile --fqbn esp32:esp32:esp32 --board-options PartitionScheme=min_spiffs --export-binaries <sketch-dir>
   arduino-cli upload --fqbn esp32:esp32:esp32 --board-options PartitionScheme=min_spiffs -p <port> <sketch-dir>
   ```
+
+  The FQBN must match the target board, for example `esp32:esp32:esp32c6` or
+  `esp32:esp32:esp32s3`. Boards with native USB serial may also need the
+  board option `CDCOnBoot=cdc`.
 
 Release `<sketch>.ino.bin`, never `.ino.merged.bin`, `.ino.bootloader.bin` or
 `.ino.partitions.bin`. If `simpleota project show --json` gives a

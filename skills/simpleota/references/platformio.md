@@ -1,9 +1,9 @@
 # PlatformIO
 
 PlatformIO projects with `framework = arduino` use the SimpleOTAClient Arduino
-library, version 1.2.0. The library is not in the PlatformIO registry; pin
-the Git tag. The sketch code, secrets file, managed and polling modes are the
-same as in [arduino.md](arduino.md).
+library, version 1.2.0. Pin the Git tag in `lib_deps` so PlatformIO pulls
+directly from `wassie-dev/simpleOTAClient-Arduino`. The sketch code, secrets
+file, managed and polling modes are the same as in [arduino.md](arduino.md).
 
 ## platformio.ini
 

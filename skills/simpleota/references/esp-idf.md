@@ -99,6 +99,10 @@ void app_main(void) {
 
 - Call `simpleota_init()` early, right after `nvs_flash_init()`: the confirm
   timeout of a new build starts there.
+- Once `simpleota_start()` runs, the first check-in happens as soon as
+  `is_connected` returns true. Later checks come every `.check_interval_s`
+  seconds (3600 by default); set it lower, for example 60, while bringing up
+  or testing a device.
 - Without `is_connected`, call `simpleota_start()` only once the device has an
   IP address, or the first check waits an hour.
 - `.event_cb` receives `simpleota_event_t` events; log `reason` for
