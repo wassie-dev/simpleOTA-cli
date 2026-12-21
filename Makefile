@@ -1,6 +1,6 @@
 GOBIN := $(shell go env GOPATH)/bin
 
-.PHONY: build test lint e2e check test-install devserver devserver-down devserver-reset tools
+.PHONY: build test lint skill-check e2e check test-install devserver devserver-down devserver-reset tools
 
 build:
 	go build -o simpleota ./cmd/simpleota
@@ -18,11 +18,15 @@ lint:
 	shellcheck -s sh install.sh
 	shellcheck scripts/*.sh
 
+# Checks that every simpleota command and flag the agent skill names exists.
+skill-check: build
+	go run ./scripts/skillcheck ./simpleota skills/simpleota
+
 # Runs the end-to-end suite against the local dev server, starting it first.
 e2e: devserver
 	go test -tags e2e -count=1 ./e2e/
 
-check: test lint e2e
+check: test lint skill-check e2e
 
 # Builds snapshot release archives and installs them with install.sh.
 test-install:
