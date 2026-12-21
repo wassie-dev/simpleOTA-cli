@@ -6,6 +6,21 @@ All notable changes to simpleota are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-21
+
+### Added
+
+- A `simpleota` agent skill in `skills/simpleota/`, installable with
+  `npx skills add wassie-dev/simpleOTA-cli --skill simpleota`. It covers
+  setting up OTA updates on an ESP32 and operating a fleet with the CLI.
+- `make skill-check`, run in CI, checks that every `simpleota` command and
+  flag the skill names exists.
+
+### Changed
+
+- Built with Go 1.27.5, with `filippo.io/age` 1.4.0, `golang.org/x/term`
+  0.49.0, `golang.org/x/mod` 0.44.0 and `github.com/zalando/go-keyring` 0.2.9.
+
 ## [0.2.1] - 2026-11-25
 
 ### Fixed
@@ -275,7 +290,8 @@ project. Commands that changed name or behaviour are listed under Changed.
 - `install.sh` and `install.ps1`: one-line install and update scripts,
   published with each release, that verify the download's checksum.
 
-[Unreleased]: https://github.com/wassie-dev/simpleOTA-cli/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/wassie-dev/simpleOTA-cli/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/wassie-dev/simpleOTA-cli/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/wassie-dev/simpleOTA-cli/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/wassie-dev/simpleOTA-cli/compare/v0.1.4...v0.2.0
 [0.1.4]: https://github.com/wassie-dev/simpleOTA-cli/compare/v0.1.3...v0.1.4

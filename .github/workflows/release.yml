@@ -32,8 +32,19 @@ jobs:
           REPORTER: ${{ vars.BACKEND_E2E_REPORTER }}
         run: gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/statuses" | jq -s add | scripts/check-backend-e2e.sh "$REPORTER"
 
+  changelog:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Require a CHANGELOG.md entry for this tag
+        run: scripts/check-changelog.sh "$GITHUB_REF_NAME"
+
   goreleaser:
-    needs: [ci, backend-e2e]
+    needs: [ci, backend-e2e, changelog]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
