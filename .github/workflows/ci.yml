@@ -34,6 +34,8 @@ jobs:
       - run: make lint
       - name: Test the release gate on backend e2e results
         run: scripts/test-check-backend-e2e.sh
+      - name: Test the release gate on CHANGELOG.md
+        run: scripts/test-check-changelog.sh
 
   install-scripts:
     strategy:
