@@ -6,6 +6,12 @@ firmware on your machine, upload it, roll it out and gate CI on the result.
 Signing keys are generated and kept on your machine. Only public keys and
 signatures are sent to SimpleOTA.
 
+To start the firmware side, use one of the template repositories:
+[simpleOTA-starter-arduino](https://github.com/wassie-dev/simpleOTA-starter-arduino)
+for an Arduino sketch, or
+[simpleOTA-starter-esp-idf](https://github.com/wassie-dev/simpleOTA-starter-esp-idf)
+for an ESP-IDF project.
+
 ## Install
 
 Linux and macOS:

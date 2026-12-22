@@ -111,8 +111,9 @@ user to create a project in the dashboard and run the list again.
    firmware.
 
 The starter repositories `wassie-dev/simpleOTA-starter-arduino` and
-`wassie-dev/simpleOTA-starter-esp-idf` are complete examples, but they pin
-client 1.0.0. Use them only for reference and add 1.2.0 as described here.
+`wassie-dev/simpleOTA-starter-esp-idf` are complete examples. If the one you
+use pins a client older than 1.2.0, use it only for reference and add 1.2.0
+as described here.
 
 ## 4. Release and roll out
 
