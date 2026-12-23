@@ -2,7 +2,9 @@
 # Tests scripts/retry-unassigned-jobs.sh with a fake gh that serves fixed jobs.
 set -euo pipefail
 
-retry="$(cd "$(dirname "$0")" && pwd)/retry-unassigned-jobs.sh"
+scripts="$(cd "$(dirname "$0")" && pwd)"
+retry="$scripts/retry-unassigned-jobs.sh"
+workflows="$scripts/../.github/workflows"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 failures=0
@@ -54,6 +56,21 @@ expect leave "[$unassigned,$failed]" "a failed job after an unassigned one"
 expect leave "[$passed,$stopped]" "a job cancelled by a person"
 expect leave "[$unassigned2,$stopped]" "an unassigned job and one cancelled by a person"
 expect leave "[$passed]" "no unsuccessful job"
+
+release_unassigned="${unassigned/test (macos/ci \/ test (macos}"
+unpublished='{"id":7,"name":"goreleaser","conclusion":"skipped","annotations":[]}'
+publish_failed='{"id":7,"name":"goreleaser","conclusion":"failure","annotations":[]}'
+expect rerun "[$passed,$release_unassigned,$unpublished]" "a release with an unassigned job"
+expect leave "[$passed,$publish_failed]" "a release that failed while publishing"
+
+listens="$(sed -n 's/^    workflows: \[\(.*\)\]$/, \1,/p' "$workflows/retry-unassigned.yml")"
+for file in ci.yml release.yml; do
+  name="$(sed -n 's/^name: //p' "$workflows/$file")"
+  if [[ "$listens" != *", $name,"* ]]; then
+    echo "FAIL: retry-unassigned.yml does not listen for $name runs"
+    failures=$((failures + 1))
+  fi
+done
 
 if [[ "$failures" -gt 0 ]]; then
   exit 1

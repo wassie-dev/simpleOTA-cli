@@ -38,6 +38,8 @@ jobs:
         run: scripts/test-check-changelog.sh
       - name: Test the retry of jobs that got no runner
         run: scripts/test-retry-unassigned-jobs.sh
+      - name: Test the release gate on the tag
+        run: scripts/test-check-release-tag.sh
 
   install-scripts:
     strategy:
