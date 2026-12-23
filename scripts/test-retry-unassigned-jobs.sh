@@ -13,7 +13,7 @@ cat >"$work/gh" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 case "$*" in
-  "api --paginate repos/o/r/actions/runs/7/attempts/2/jobs?per_page=100 --jq "*)
+  "api --paginate repos/o/r/actions/runs/7/attempts/$ATTEMPT/jobs?per_page=100 --jq "*)
     jq -r "${!#}" <<<"$JOBS" ;;
   "api repos/o/r/check-runs/"*"/annotations --jq "*)
     id="${2#*check-runs/}"
@@ -24,10 +24,10 @@ esac
 EOF
 chmod +x "$work/gh"
 
-expect() { # expect <rerun|leave> <jobs json> <case>
-  local got=leave
+expect() { # expect <rerun|leave> <jobs json> <case> [attempt]
+  local got=leave attempt="${4:-2}"
   rm -f "$work/rerun"
-  if ! PATH="$work:$PATH" GITHUB_REPOSITORY=o/r JOBS="{\"jobs\":$2}" RERUN="$work/rerun" "$retry" 7 2 >/dev/null; then
+  if ! PATH="$work:$PATH" GITHUB_REPOSITORY=o/r JOBS="{\"jobs\":$2}" RERUN="$work/rerun" ATTEMPT="$attempt" "$retry" 7 "$attempt" >/dev/null; then
     got=error
   elif [[ -e "$work/rerun" ]]; then
     got=rerun
@@ -55,7 +55,10 @@ expect leave "[$passed,$failed]" "a failed job"
 expect leave "[$unassigned,$failed]" "a failed job after an unassigned one"
 expect leave "[$passed,$stopped]" "a job cancelled by a person"
 expect leave "[$unassigned2,$stopped]" "an unassigned job and one cancelled by a person"
+expect leave "[${unassigned/cancelled/failure}]" "a failed job with the annotation"
 expect leave "[$passed]" "no unsuccessful job"
+expect rerun "[$unassigned]" "the fourth attempt" 4
+expect leave "[$unassigned]" "the fifth attempt" 5
 
 release_unassigned="${unassigned/test (macos/ci \/ test (macos}"
 unpublished='{"id":7,"name":"goreleaser","conclusion":"skipped","annotations":[]}'
