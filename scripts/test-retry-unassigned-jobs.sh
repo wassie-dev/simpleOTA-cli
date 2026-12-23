@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Tests scripts/retry-unassigned-jobs.sh with a fake gh that serves fixed jobs.
+set -euo pipefail
+
+retry="$(cd "$(dirname "$0")" && pwd)/retry-unassigned-jobs.sh"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+failures=0
+
+cat >"$work/gh" <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+case "$*" in
+  "api --paginate repos/o/r/actions/runs/7/attempts/2/jobs?per_page=100 --jq "*)
+    jq -r "${!#}" <<<"$JOBS" ;;
+  "api repos/o/r/check-runs/"*"/annotations --jq "*)
+    id="${2#*check-runs/}"
+    jq --argjson id "${id%/annotations}" '.jobs[] | select(.id == $id) | .annotations' <<<"$JOBS" | jq -r "${!#}" ;;
+  "run rerun 7 --failed --repo o/r") touch "$RERUN" ;;
+  *) echo "unexpected: gh $*" >&2; exit 1 ;;
+esac
+EOF
+chmod +x "$work/gh"
+
+expect() { # expect <rerun|leave> <jobs json> <case>
+  local got=leave
+  rm -f "$work/rerun"
+  if ! PATH="$work:$PATH" GITHUB_REPOSITORY=o/r JOBS="{\"jobs\":$2}" RERUN="$work/rerun" "$retry" 7 2 >/dev/null; then
+    got=error
+  elif [[ -e "$work/rerun" ]]; then
+    got=rerun
+  fi
+  if [[ "$got" != "$1" ]]; then
+    echo "FAIL: $3: $got, want $1"
+    failures=$((failures + 1))
+  fi
+}
+
+capacity='{"message":"Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."}'
+no_runner='{"message":"The job was not acquired by Runner of type hosted even after multiple attempts"}'
+by_user='{"message":"The run was canceled by @someone."}'
+
+passed='{"id":1,"name":"lint","conclusion":"success","annotations":[]}'
+skipped='{"id":2,"name":"extra","conclusion":"skipped","annotations":[]}'
+unassigned="{\"id\":3,\"name\":\"test (macos-latest)\",\"conclusion\":\"cancelled\",\"annotations\":[$no_runner,$capacity]}"
+unassigned2="{\"id\":4,\"name\":\"install-scripts (macos-latest)\",\"conclusion\":\"cancelled\",\"annotations\":[$no_runner,$capacity]}"
+stopped="{\"id\":5,\"name\":\"test (macos-latest)\",\"conclusion\":\"cancelled\",\"annotations\":[$by_user,$capacity]}"
+failed='{"id":6,"name":"test (ubuntu-latest)","conclusion":"failure","annotations":[{"message":"Process completed with exit code 1."}]}'
+
+expect rerun "[$passed,$skipped,$unassigned]" "one unassigned job"
+expect rerun "[$unassigned,$passed,$unassigned2]" "two unassigned jobs"
+expect leave "[$passed,$failed]" "a failed job"
+expect leave "[$unassigned,$failed]" "a failed job after an unassigned one"
+expect leave "[$passed,$stopped]" "a job cancelled by a person"
+expect leave "[$unassigned2,$stopped]" "an unassigned job and one cancelled by a person"
+expect leave "[$passed]" "no unsuccessful job"
+
+if [[ "$failures" -gt 0 ]]; then
+  exit 1
+fi
+echo "retry-unassigned-jobs: all cases pass"
