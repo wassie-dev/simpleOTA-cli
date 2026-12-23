@@ -12,6 +12,14 @@ for an Arduino sketch, or
 [simpleOTA-starter-esp-idf](https://github.com/wassie-dev/simpleOTA-starter-esp-idf)
 for an ESP-IDF project.
 
+## Coding agent skill
+
+The repository includes a `simpleota` skill for coding agents such as Claude Code and Cursor. It walks the agent through adding SimpleOTA to an ESP32 project and running releases and rollouts with the CLI. Install it with:
+
+```bash
+npx skills add wassie-dev/simpleOTA-cli --skill simpleota
+```
+
 ## Install
 
 Linux and macOS:
