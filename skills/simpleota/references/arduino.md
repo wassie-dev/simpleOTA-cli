@@ -96,8 +96,10 @@ In an existing sketch, add the `setup()` lines and keep its own `loop()`.
   `cfg.manual_confirm = true`, then call `simpleota_confirm()` when
   `simpleota_is_trial_boot()` is true and the check passes. Make a successful
   check-in part of it: `event_cb` gets `SIMPLEOTA_EVENT_CHECK_DONE` or
-  `SIMPLEOTA_EVENT_UPDATE_AVAILABLE` after one. An unconfirmed
-  build rolls back after `confirm_timeout_s` (300 s by default).
+  `SIMPLEOTA_EVENT_UPDATE_AVAILABLE` after one. Only set a `volatile bool`
+  flag there, and call `simpleota_confirm()` from `loop()`, never from the
+  callback. An unconfirmed build rolls back after `confirm_timeout_s` (300 s
+  by default).
 - Confirm before deep sleep or `ESP.restart()`; either ends a trial and rolls
   it back.
 - Once `simpleota_start()` runs, the first check-in happens as soon as

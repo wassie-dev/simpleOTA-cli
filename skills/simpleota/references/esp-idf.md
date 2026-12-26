@@ -115,7 +115,9 @@ void app_main(void) {
   `.manual_confirm = true` and call `simpleota_confirm()` when
   `simpleota_is_trial_boot()` is true and the check passes. Make a successful
   check-in part of it: `.event_cb` gets `SIMPLEOTA_EVENT_CHECK_DONE` or
-  `SIMPLEOTA_EVENT_UPDATE_AVAILABLE` after one.
+  `SIMPLEOTA_EVENT_UPDATE_AVAILABLE` after one. Only set a `volatile bool`
+  flag there, and call `simpleota_confirm()` from an application task, never
+  from the callback.
 - Polling mode: skip `simpleota_start()`, call `simpleota_check(&update)` and
   `simpleota_apply()` from one task. While `simpleota_is_trial_boot()` is
   true, check every 10 seconds and call `simpleota_confirm()` only after

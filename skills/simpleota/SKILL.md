@@ -132,6 +132,7 @@ why a board got no token:
 | `not registered (registration_closed)` | Ask the user to turn on **Accept new boards** |
 | `not registered (approval_required)` | The project already has this device ID, and the board could not show its current token, for example after its flash was erased. It is marked **Waiting to register** in the Devices list and gets no updates until the user clicks **Allow registration** there |
 | `not registered (over_limit)` | The plan has no room for another device |
+| `not registered (device_inactive)` | The device is deactivated. Ask the user whether to click **Activate** on its page in the dashboard |
 | `registration failed (HTTP 401)` | The registration token is wrong or revoked |
 
 Only the user clicks **Allow registration**, and only for a board they erased
@@ -196,10 +197,19 @@ rollback). Enough rollbacks pause the deployment.
    binary, so this is rarely needed.
 
 Never resume a deployment whose devices rolled back, and never try to offer
-an older build: devices refuse any build at or below the one they run. The one
-exception is a device that rolled back with `confirm_timeout` only because it
-was **Waiting to register**: once the user has allowed it, resume the
-deployment. Each device gets one retry.
+an older build: devices refuse any build at or below the one they run.
+
+The one exception is boards that rolled back while they waited to register.
+Resume only when both are true:
+
+- Every entry in `failures` has `status` `rolled_back` and `reason`
+  `confirm_timeout`.
+- The user confirms that each of those boards was **Waiting to register** and
+  that they have clicked **Allow registration** for it.
+
+If any device failed or rolled back for another reason, or the user cannot
+confirm every board, keep the deployment paused and roll forward. After a
+resume, each device gets one retry.
 
 ## Docs
 
