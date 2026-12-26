@@ -1,17 +1,17 @@
 # Arduino IDE and arduino-cli
 
-The SimpleOTAClient library, version 1.2.0, for Arduino-ESP32 core 2.x or 3.x.
+The SimpleOTAClient library, version 1.3.0, for Arduino-ESP32 core 2.x or 3.x.
 For PlatformIO, see [platformio.md](platformio.md); the code below is the same.
 
 ## Install the library
 
 - Arduino IDE: Sketch > Include Library > Manage Libraries, search for
-  `SimpleOTAClient`, pick 1.2.0 and install.
+  `SimpleOTAClient`, pick 1.3.0 and install.
 - arduino-cli:
 
   ```sh
   arduino-cli lib update-index
-  arduino-cli lib install "SimpleOTAClient@1.2.0"
+  arduino-cli lib install "SimpleOTAClient@1.3.0"
   ```
 
 ## Partition scheme
@@ -45,13 +45,14 @@ empty values for the user to fill in:
 // secrets.h: not committed. Fill in your own values.
 #define WIFI_SSID ""
 #define WIFI_PASS ""
-#define SOTA_TOKEN ""  // device-scope project token (soto_proj_) or device token (soto_dev_)
+#define SOTA_TOKEN ""  // registration token (soto_reg_), the same for every board
 ```
 
 ## Managed mode (recommended)
 
-The library's task checks hourly, installs updates and confirms a new build on
-its first successful check-in. `loop()` stays as it is.
+The library's task registers the board, checks hourly, installs updates and
+confirms a new build on its first successful check-in, or when its
+registration waits for the user's approval. `loop()` stays as it is.
 
 ```cpp
 #include <WiFi.h>
@@ -93,8 +94,12 @@ In an existing sketch, add the `setup()` lines and keep its own `loop()`.
 - Fill the config field by field from `{}`, as above.
 - To confirm only after the application's own health check, set
   `cfg.manual_confirm = true`, then call `simpleota_confirm()` when
-  `simpleota_is_trial_boot()` is true and the check passes. An unconfirmed
-  build rolls back after `confirm_timeout_s` (300 s by default).
+  `simpleota_is_trial_boot()` is true and the check passes. Make a successful
+  check-in part of it: `event_cb` gets `SIMPLEOTA_EVENT_CHECK_DONE` or
+  `SIMPLEOTA_EVENT_UPDATE_AVAILABLE` after one. Only set a `volatile bool`
+  flag there, and call `simpleota_confirm()` from `loop()`, never from the
+  callback. An unconfirmed build rolls back after `confirm_timeout_s` (300 s
+  by default).
 - Confirm before deep sleep or `ESP.restart()`; either ends a trial and rolls
   it back.
 - Once `simpleota_start()` runs, the first check-in happens as soon as
@@ -103,20 +108,29 @@ In an existing sketch, add the `setup()` lines and keep its own `loop()`.
   or testing a device.
 - `simpleota_check_now()` asks the task to check at once, and
   `simpleota_current_build()` returns the running build number.
+- `cfg.device_id` defaults to the Wi-Fi MAC address. Never compile one in:
+  every board runs the same image, and each needs its own ID.
 - Leave `cfg.image_build` at 0, and never write the library's NVS keys.
 
 ## Polling mode
 
 When the sketch must decide when to update, skip `simpleota_start()` and
-confirm the build yourself, or every update rolls back:
+confirm the build yourself once it has checked in, or every update rolls back:
 
 ```cpp
 void loop() {
-  simpleota_confirm();  // does nothing unless a new build is on trial
-  bool update = false;
-  if (simpleota_check(&update) == ESP_OK && update) {
-    simpleota_apply();  // restarts on success
+  if (WiFi.status() != WL_CONNECTED) {
+    delay(250);
+    return;
   }
+  bool update = false;
+  bool checkedIn = simpleota_check(&update) == ESP_OK;
+  if (simpleota_is_trial_boot()) {
+    if (checkedIn) simpleota_confirm();
+    delay(10UL * 1000UL);  // an hour would miss the confirm timeout
+    return;
+  }
+  if (update) simpleota_apply();  // restarts on success
   delay(3600UL * 1000UL);
 }
 ```
@@ -149,7 +163,9 @@ Release `<sketch>.ino.bin`, never `.ino.merged.bin`, `.ino.bootloader.bin` or
 | `update_begin_failed` | One app slot, or the build is larger than the slot |
 | `simpleota_init()` returns `ESP_ERR_INVALID_ARG` | Empty token, or a bad signing setting; the serial log says which |
 | A USB-flashed board installs the current release at once | Expected: a board flashed over USB reports build 0 |
+| `not registered (...)` or `registration failed (...)` in the serial log | See Registration in [SKILL.md](../SKILL.md) |
+| Checks fail with HTTP 401 and the log never mentions registration | The library is older than 1.3.0, or the token is not a registration token |
 | No update arrives | See `status` in `simpleota device events <device-id> --json` |
 
 More detail: https://wiki.simpleota.com/guides/arduino/?utm_source=agent-skill
-(it still shows 1.0.0 version pins; use 1.2.0).
+(where it differs, use 1.3.0 and the polling loop above).

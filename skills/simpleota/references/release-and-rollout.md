@@ -117,10 +117,15 @@ When devices report `failed` or `rolled_back`:
    `--percent` again.
 4. Once the fix is out, ask the user whether to cancel the failed deployment.
 
-Never resume a deployment whose devices rolled back, and never deploy an
-older build. To go back to earlier code, check that code out, build it, and
-release it as a new build; add `--allow-duplicate` if the binary is
-byte-identical to an earlier upload.
+Never resume a deployment whose devices rolled back, unless every entry in
+`failures` is `rolled_back` with reason `confirm_timeout`, and the user
+confirms that each of those boards was **Waiting to register** and has been
+allowed. If any device failed or rolled back for another reason, or the user
+cannot confirm every board, keep the deployment paused and roll forward.
+
+Never deploy an older build. To go back to earlier code, check that code
+out, build it, and release it as a new build; add `--allow-duplicate` if the
+binary is byte-identical to an earlier upload.
 
 More detail:
 - https://wiki.simpleota.com/getting-started/first-deployment/?utm_source=agent-skill

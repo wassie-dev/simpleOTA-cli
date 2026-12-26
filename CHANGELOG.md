@@ -6,6 +6,12 @@ All notable changes to simpleota are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The `simpleota` agent skill sets up boards with a registration token
+  (`soto_reg_`) and SimpleOTAClient 1.3.0. It also covers allowing boards to
+  register and moving boards off device and project tokens.
+
 ## [0.2.2] - 2026-12-21
 
 ### Added
