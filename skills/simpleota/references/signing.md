@@ -79,7 +79,7 @@ stores the key as a secret themselves; see `simpleota key export --help`.
   `--security-mode basic` so every device is offered it. From then on, only
   release signed builds; signed devices are never offered unsigned ones.
 
-## Strict signing (client 1.2.0)
+## Strict signing (client 1.2.0 or newer)
 
 Strict signing also binds each build to the project and its build number, so
 an old signed build cannot be passed off as a newer one. Signed releases from
