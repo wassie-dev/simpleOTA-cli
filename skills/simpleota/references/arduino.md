@@ -119,6 +119,10 @@ confirm the build yourself once it has checked in, or every update rolls back:
 
 ```cpp
 void loop() {
+  if (WiFi.status() != WL_CONNECTED) {
+    delay(250);
+    return;
+  }
   bool update = false;
   bool checkedIn = simpleota_check(&update) == ESP_OK;
   if (simpleota_is_trial_boot()) {

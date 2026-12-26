@@ -119,9 +119,10 @@ void app_main(void) {
   flag there, and call `simpleota_confirm()` from an application task, never
   from the callback.
 - Polling mode: skip `simpleota_start()`, call `simpleota_check(&update)` and
-  `simpleota_apply()` from one task. While `simpleota_is_trial_boot()` is
-  true, check every 10 seconds and call `simpleota_confirm()` only after
-  `simpleota_check()` returns `ESP_OK`, or every update rolls back.
+  `simpleota_apply()` from one task. Wait until the device has an IP address
+  before each check. While `simpleota_is_trial_boot()` is true, check every
+  10 seconds and call `simpleota_confirm()` only after `simpleota_check()`
+  returns `ESP_OK`, or every update rolls back.
 - `.device_id` defaults to the Wi-Fi MAC address. Never compile one in: every
   board runs the same image, and each needs its own ID.
 - Leave `.image_build` at 0, and never write the component's NVS keys.

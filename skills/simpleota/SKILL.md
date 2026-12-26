@@ -132,7 +132,7 @@ why a board got no token:
 | `not registered (registration_closed)` | Ask the user to turn on **Accept new boards** |
 | `not registered (approval_required)` | The project already has this device ID, and the board could not show its current token, for example after its flash was erased. It is marked **Waiting to register** in the Devices list and gets no updates until the user clicks **Allow registration** there |
 | `not registered (over_limit)` | The plan has no room for another device |
-| `not registered (device_inactive)` | The device is deactivated. Ask the user whether to click **Activate** on its page in the dashboard |
+| `not registered (device_inactive)` | The device is deactivated. Ask the user whether to click **Re-activate** on its page in the dashboard |
 | `registration failed (HTTP 401)` | The registration token is wrong or revoked |
 
 Only the user clicks **Allow registration**, and only for a board they erased
@@ -158,7 +158,7 @@ have no date by which to move. When the user wants to move them:
    within the confirm timeout.
 
 Boards that share a token, and boards whose token was revoked, are covered in
-https://wiki.simpleota.com/guides/moving-to-registration-tokens/?utm_source=agent-skill
+[Moving to registration tokens](https://wiki.simpleota.com/guides/moving-to-registration-tokens/?utm_source=agent-skill).
 
 ## 4. Release and roll out
 
@@ -223,6 +223,6 @@ resume, each device gets one retry.
 - Pausing deployments: https://wiki.simpleota.com/guides/pause-rollback/?utm_source=agent-skill
 - Promoting deployments: https://wiki.simpleota.com/guides/promoting-deployments/?utm_source=agent-skill
 - Build numbers: https://wiki.simpleota.com/concepts/build-numbers/?utm_source=agent-skill
-- Registration and device tokens: https://wiki.simpleota.com/guides/device-tokens/?utm_source=agent-skill
+- [Registration and device tokens](https://wiki.simpleota.com/guides/device-tokens/?utm_source=agent-skill)
 - Dashboard tokens: https://wiki.simpleota.com/dashboard/tokens/?utm_source=agent-skill
 - CLI: https://wiki.simpleota.com/cli/?utm_source=agent-skill and https://wiki.simpleota.com/cli/usage/?utm_source=agent-skill
