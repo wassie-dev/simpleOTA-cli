@@ -1,7 +1,7 @@
 # PlatformIO
 
 PlatformIO projects with `framework = arduino` use the SimpleOTAClient Arduino
-library, version 1.2.0. Pin the Git tag in `lib_deps` so PlatformIO pulls
+library, version 1.3.0. Pin the Git tag in `lib_deps` so PlatformIO pulls
 directly from `wassie-dev/simpleOTAClient-Arduino`. The sketch code, secrets
 file, managed and polling modes are the same as in [arduino.md](arduino.md).
 
@@ -15,7 +15,7 @@ platform = espressif32
 board = esp32dev
 framework = arduino
 lib_deps =
-    https://github.com/wassie-dev/simpleOTAClient-Arduino.git#v1.2.0
+    https://github.com/wassie-dev/simpleOTAClient-Arduino.git#v1.3.0
 board_build.partitions = default.csv
 ```
 
@@ -47,4 +47,4 @@ If `simpleota project show --json` gives a `default_framework` other than
 `arduino`, add `--framework arduino` to `simpleota release`.
 
 More detail: https://wiki.simpleota.com/guides/arduino/?utm_source=agent-skill
-(it also covers PlatformIO, and still shows 1.0.0 version pins; use v1.2.0).
+(it also covers PlatformIO; where its version pin differs, use v1.3.0).

@@ -1,16 +1,16 @@
 # ESP-IDF
 
-The `wassie-dev/simpleota` component, version 1.2.0, from the Espressif
+The `wassie-dev/simpleota` component, version 1.3.0, from the Espressif
 Component Registry. It needs ESP-IDF 5.1 or newer and supports esp32,
 esp32s2, esp32s3, esp32c3, esp32c6 and esp32h2.
 
 ## Add the component
 
 ```sh
-idf.py add-dependency "wassie-dev/simpleota^1.2.0"
+idf.py add-dependency "wassie-dev/simpleota^1.3.0"
 ```
 
-This adds 1.2.0 or a later 1.x version to `main/idf_component.yml`; no CMake
+This adds 1.3.0 or a later 1.x version to `main/idf_component.yml`; no CMake
 change is needed. Never use the old `xanderwasserman/simpleota` name, which
 stops at 0.2.1.
 
@@ -60,10 +60,14 @@ for the user to fill in:
 // secrets.h: not committed. Fill in your own values.
 #define WIFI_SSID ""
 #define WIFI_PASS ""
-#define SOTA_TOKEN ""  // device-scope project token (soto_proj_) or device token (soto_dev_)
+#define SOTA_TOKEN ""  // registration token (soto_reg_), the same for every board
 ```
 
 ## Managed mode (recommended)
+
+The component's task registers the board, checks hourly, installs updates and
+confirms a new build on its first successful check-in, or when its
+registration waits for the user's approval.
 
 ```c
 #include "nvs_flash.h"
@@ -109,10 +113,18 @@ void app_main(void) {
   `SIMPLEOTA_EVENT_UPDATE_FAILED` and `SIMPLEOTA_EVENT_ROLLING_BACK`.
 - To confirm after the application's own health check, set
   `.manual_confirm = true` and call `simpleota_confirm()` when
-  `simpleota_is_trial_boot()` is true and the check passes.
+  `simpleota_is_trial_boot()` is true and the check passes. Make a successful
+  check-in part of it: `.event_cb` gets `SIMPLEOTA_EVENT_CHECK_DONE` or
+  `SIMPLEOTA_EVENT_UPDATE_AVAILABLE` after one. Only set a `volatile bool`
+  flag there, and call `simpleota_confirm()` from an application task, never
+  from the callback.
 - Polling mode: skip `simpleota_start()`, call `simpleota_check(&update)` and
-  `simpleota_apply()` from one task, and call `simpleota_confirm()` once the
-  new build works, or every update rolls back.
+  `simpleota_apply()` from one task. Wait until the device has an IP address
+  before each check. While `simpleota_is_trial_boot()` is true, check every
+  10 seconds and call `simpleota_confirm()` only after `simpleota_check()`
+  returns `ESP_OK`, or every update rolls back.
+- `.device_id` defaults to the Wi-Fi MAC address. Never compile one in: every
+  board runs the same image, and each needs its own ID.
 - Leave `.image_build` at 0, and never write the component's NVS keys.
 
 ## Build and flash
@@ -131,5 +143,8 @@ application image is
 
 If `simpleota project show --json` gives a `default_framework` other than
 `esp_idf`, add `--framework esp_idf` to `simpleota release`.
+
+If the serial log says `not registered (...)` or `registration failed (...)`,
+see Registration in [SKILL.md](../SKILL.md).
 
 More detail: https://wiki.simpleota.com/guides/esp-idf/?utm_source=agent-skill
