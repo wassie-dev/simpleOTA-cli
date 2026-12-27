@@ -6,11 +6,19 @@ All notable changes to simpleota are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-27
+
 ### Changed
 
 - The `simpleota` agent skill sets up boards with a registration token
   (`soto_reg_`) and SimpleOTAClient 1.3.0. It also covers allowing boards to
   register and moving boards off device and project tokens.
+- The skill's polling mode examples confirm a new build only after a
+  successful check-in. With `manual_confirm`, the skill makes a successful
+  check-in part of the health check.
+- The skill resumes a deployment with rolled back devices only when every
+  failure is a `confirm_timeout` rollback, and you confirm that each board was
+  waiting to register and is now allowed.
 
 ## [0.2.2] - 2026-12-21
 
@@ -296,7 +304,8 @@ project. Commands that changed name or behaviour are listed under Changed.
 - `install.sh` and `install.ps1`: one-line install and update scripts,
   published with each release, that verify the download's checksum.
 
-[Unreleased]: https://github.com/wassie-dev/simpleOTA-cli/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/wassie-dev/simpleOTA-cli/compare/v0.2.3...HEAD
+[0.2.3]: https://github.com/wassie-dev/simpleOTA-cli/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/wassie-dev/simpleOTA-cli/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/wassie-dev/simpleOTA-cli/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/wassie-dev/simpleOTA-cli/compare/v0.1.4...v0.2.0
