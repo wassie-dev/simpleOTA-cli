@@ -36,6 +36,8 @@ jobs:
         run: scripts/test-check-backend-e2e.sh
       - name: Test the release gate on CHANGELOG.md
         run: scripts/test-check-changelog.sh
+      - name: Test the retry of jobs that got no runner
+        run: scripts/test-retry-unassigned-jobs.sh
 
   install-scripts:
     strategy:
